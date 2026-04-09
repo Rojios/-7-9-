@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7-Digit 9-Base: Professional Analyst Edition</title>
+    <style>
+        body { font-family: 'Tahoma', sans-serif; background: #fdfaf5; padding: 10px; color: #2c3e50; line-height: 1.8; }
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: 2px solid #d4af37; }
+        h2 { text-align: center; color: #b8860b; border-bottom: 2px solid #f1e0b0; padding-bottom: 10px; margin-bottom: 25px; text-transform: uppercase; }
+        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        label { display: block; font-weight: bold; font-size: 0.9em; color: #5d4037; margin-bottom: 5px; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #d7ccc8; border-radius: 10px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 16px; background: #d4af37; color: #fff; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        button:hover { background: #b8860b; transform: translateY(-2px); }
+        
+        .table-container { overflow-x: auto; margin-top: 25px; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; background: #fff; font-size: 14px; }
+        th, td { border: 1px solid #e0e0e0; padding: 10px; text-align: center; }
+        th { background: #5d4037; color: #fff; }
+        .row-label { background: #f9f0da; font-weight: bold; text-align: left; width: 130px; color: #5d4037; }
+        
+        .report-section { margin-top: 30px; padding: 25px; background: #fffdf2; border-radius: 15px; border: 1px solid #f1e0b0; }
+        h3 { color: #8b6b1b; border-left: 6px solid #d4af37; padding-left: 15px; margin-top: 25px; }
+        .prediction-box { margin-bottom: 20px; padding: 15px; border-bottom: 1px dashed #d4af37; background: rgba(255,255,255,0.5); border-radius: 8px; }
+        .prediction-box b { color: #5d4037; font-size: 1.1em; display: block; margin-bottom: 8px; border-bottom: 1px solid #eee; }
+        .sri { color: #2e7d32; font-weight: bold; }
+        .kali { color: #c62828; font-weight: bold; }
+        .highlight-num { background: #fff9c4; padding: 2px 6px; border-radius: 4px; font-weight: bold; border: 1px solid #fbc02d; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🔮 เลข 7 ตัว 9 ฐาน (Deep Analyst)</h2>
+    
+    <div class="input-grid">
+        <div style="grid-column: span 2;">
+            <label>ชื่อเจ้าชะตา:</label>
+            <input type="text" id="cust_name" placeholder="ระบุชื่อ">
+        </div>
+        <div>
+            <label>วันเกิด (๑-๗):</label>
+            <select id="day">
+                <option value="1">อาทิตย์ (๑)</option><option value="2">จันทร์ (๒)</option>
+                <option value="3">อังคาร (๓)</option><option value="4">พุธ (๔)</option>
+                <option value="5">พฤหัสบดี (๕)</option><option value="6">ศุกร์ (๖)</option>
+                <option value="7">เสาร์ (๗)</option>
+            </select>
+        </div>
+        <div>
+            <label>เดือนเกิด (สากล):</label>
+            <select id="month">
+                <option value="1">มกราคม</option><option value="2">กุมภาพันธ์</option>
+                <option value="3">มีนาคม</option><option value="4">เมษายน</option>
+                <option value="5">พฤษภาคม</option><option value="6">มิถุนายน</option>
+                <option value="7">กรกฎาคม</option><option value="8">สิงหาคม</option>
+                <option value="9">กันยายน</option><option value="10">ตุลาคม</option>
+                <option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
+            </select>
+        </div>
+        <div>
+            <label>ปีนักษัตร (ชวด=๑):</label>
+            <select id="zodiac">
+                <option value="1">ชวด</option><option value="2">ฉลู</option><option value="3">ขาล</option>
+                <option value="4">เถาะ</option><option value="5">มะโรง</option><option value="6">มะเส็ง</option>
+                <option value="7">มะเมีย</option><option value="8">มะแม</option><option value="9">วอก</option>
+                <option value="10">ระกา</option><option value="11">จอ</option><option value="12">กุน</option>
+            </select>
+        </div>
+        <div>
+            <label>ปี พ.ศ. เกิด:</label>
+            <input type="number" id="year_be" placeholder="เช่น 2516">
+        </div>
+    </div>
+
+    <button onclick="calculateGrandFinal()">วิเคราะห์ดวงชะตาเชิงลึก</button>
+    <div id="output"></div>
+</div>
+
+<script>
+    const thaksaOrder = [1, 2, 3, 4, 7, 5, 8, 6];
+    const houseNames = [
+        ["อัตตะ", "หินะ", "ธนัง", "ปิตา", "มาตา", "โภคา", "มัชฌิมา"],
+        ["ตนุ", "กดุมพะ", "สหัชชะ", "พันธุ", "ปุตตะ", "อริ", "ปัตนิ"],
+        ["มรณะ", "ศุภะ", "กัมมะ", "ลาภะ", "พยายะ", "ทาสี", "ทาสา"]
+    ];
+
+    function mod7(v) { let r = v % 7; return r === 0 ? 7 : r; }
+
+    const starTraits = {
+        1: "มีเกียรติยศ เป็นผู้นำ รักศักดิ์ศรี เจ้ายศเจ้าอย่าง",
+        2: "มีเสน่ห์ อ่อนโยน เมตตา ได้รับการช่วยเหลืออุปถัมภ์ดี",
+        3: "ขยัน กล้าหาญ รวดเร็ว มักเหนื่อยแต่มีความสำเร็จสูง",
+        4: "ฉลาด เจรจาดี พลิกแพลงสถานการณ์เก่ง เหมาะกับงานแผนงาน",
+        5: "มีคุณธรรม มีความรู้ ผู้ใหญ่เมตตา ชีวิตมั่นคงด้วยสติปัญญา",
+        6: "รักสวยรักงาม การเงินดี มีโชคด้านความรักและศิลปะ",
+        7: "อดทน หนักแน่น รับผิดชอบงานใหญ่ บั้นปลายจะมั่นคงที่สุด"
+    };
+
+    function calculateGrandFinal() {
+        const name = document.getElementById('cust_name').value || "เจ้าชะตา";
+        const d = parseInt(document.getElementById('day').value);
+        const mi = parseInt(document.getElementById('month').value);
+        const z = parseInt(document.getElementById('zodiac').value);
+        const ybe = parseInt(document.getElementById('year_be').value);
+        
+        if(!ybe) { alert("กรุณากรอกปี พ.ศ. เกิด"); return; }
+
+        let mThai = (mi === 12) ? 1 : mi + 1;
+        let r1 = Array.from({length: 7}, (_, i) => mod7(d + i));
+        let r2 = Array.from({length: 7}, (_, i) => mod7(mThai + i));
+        let r3 = Array.from({length: 7}, (_, i) => mod7(z + i));
+        let b4 = r1.map((v, i) => v + r2[i] + r3[i]);
+        let b8 = [4, 2, 7, 5, 3, 1, 6]; // ตามผังอาตมะในตัวอย่าง 17421.jpg
+        let b9 = [2, 4, 6, 1, 3, 5, 7]; // ตามผังอัตตาในตัวอย่าง 17421.jpg
+
+        let tableHtml = `<div class="table-container"><h3>📊 ตารางมหาสัตตเลข 9 ฐาน</h3><table>`;
+        const labels = ["๑ (วัน)", "๒ (เดือน)", "๓ (ปี)", "๔ (ฐานรวม)", "๘ (อาตมะ)", "๙ (อัตตา)"];
+        [r1, r2, r3, b4, b8, b9].forEach((row, idx) => {
+            tableHtml += `<tr><td class="row-label">${labels[idx]}</td>${row.map(v => `<td><b>${v}</b></td>`).join('')}</tr>`;
+        });
+        tableHtml += `</table></div>`;
+
+        // ภาคพยากรณ์ 5 ด้าน (Dynamic Analysis)
+        let reportHtml = `<div class="report-section"><h3>📜 รายงานวิเคราะห์ชะตาชีวิต (Dynamic Report)</h3>`;
+        
+        // 1. ตระกูลและวัยเยาว์
+        reportHtml += `<div class="prediction-box"><b>1. พื้นฐานตระกูลและตัวตน (อัตตะ-ปิตา-มาตา):</b> `;
+        reportHtml += `เกิดในตระกูลที่มีพื้นฐาน ${starTraits[r1[3]]} (บิดา) และ ${starTraits[r1[4]]} (มารดา) ตัวตนเจ้าชะตามีนิสัย ${starTraits[r1[0]]} วาสนาในดวงจิตตั้งต้นตกเลข <span class="highlight-num">${b9[0]}</span> บ่งบอกถึงความมั่นคงของจิตใจ</div>`;
+
+        // 2. การงาน
+        reportHtml += `<div class="prediction-box"><b>2. วิถีการงานและความสำเร็จ (กัมมะ):</b> `;
+        reportHtml += `การงานตกภพกัมมะเลข <span class="highlight-num">${r3[2]}</span> บ่งบอกว่างานที่ทำจะ ${starTraits[r3[2]]} จะรุ่งเรืองอย่างมากเมื่อทำงานที่ต้องใช้ความชำนาญเฉพาะทางหรือการบริหารจัดการ</div>`;
+
+        // 3. การเงิน
+        reportHtml += `<div class="prediction-box"><b>3. ฐานะทางการเงิน (ธนัง-กดุมพะ):</b> `;
+        reportHtml += `รายได้ (กดุมพะ) สัมพันธ์กับเลข <span class="highlight-num">${r2[1]}</span> และทรัพย์เก่า (ธนัง) เลข <span class="highlight-num">${r1[2]}</span> ทำนายว่าการเงินจะ ${starTraits[r2[1]]} มีฐานธนาเลข ${b9[3]} รองรับวาสนาทางการเงิน</div>`;
+
+        // 4. คู่ครอง
+        reportHtml += `<div class="prediction-box"><b>4. คู่ครองและความรัก (ปัตนิ-ภริยัง):</b> `;
+        reportHtml += `คู่ครองมีลักษณะตามดาว <span class="highlight-num">${r2[6]}</span> ซึ่งเป็นคน ${starTraits[r2[6]]} ชีวิตคู่สัมพันธ์กับภริยังเลข ${b9[6]} บ่งบอกถึงการเกื้อหนุนสร้างฐานะร่วมกัน</div>`;
+
+        // 5. บั้นปลาย
+        reportHtml += `<div class="prediction-box"><b>5. สุขภาพและชีวิตบั้นปลาย (นาวัง):</b> `;
+        reportHtml += `ชีวิตในช่วงบั้นปลายตกภพนาวังเลข <span class="highlight-num">${b9[5]}</span> สื่อถึงที่อยู่อาศัยที่สงบ สุขภาพระวังส่วนที่สัมพันธ์กับเลขมรณะ <span class="highlight-num">${r3[0]}</span> (ควรตรวจเช็กสม่ำเสมอ)</div>`;
+
+        // ทักษาจรปีปัจจุบัน
+        let age = (2569 - ybe) + 1;
+        let sIdx = thaksaOrder.indexOf(d);
+        let currPos = (sIdx + (age - 1)) % 8;
+        let sri = thaksaOrder[(currPos + 3) % 8];
+        let kali = thaksaOrder[(currPos + 7) % 8];
+
+        reportHtml += `<h3>📅 วิเคราะห์ดวงจรปี 2569 (อายุย่าง ${age} ปี)</h3>`;
+        reportHtml += `<p>🌟 <b>ศรีจร:</b> เลข <span class="sri">${sri}</span> | ⚠️ <b>กาลกิณีจร:</b> เลข <span class="kali">${kali}</span></p>`;
+        
+        [r1, r2, r3].forEach((row, rIdx) => {
+            row.forEach((val, cIdx) => {
+                if(val === sri) reportHtml += `<p class="sri">✅ ปีนี้โชคลาภ/ความสำเร็จจะเกิดจากเรื่อง: ${houseNames[rIdx][cIdx]}</p>`;
+                if(val === kali) reportHtml += `<p class="kali">❌ ปีนี้ระวังปัญหา/อุปสรรคจากเรื่อง: ${houseNames[rIdx][cIdx]}</p>`;
+            });
+        });
+        reportHtml += `</div>`;
+
+        document.getElementById('output').innerHTML = tableHtml + reportHtml;
+    }
+</script>
+</body>
+</html>
